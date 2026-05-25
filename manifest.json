@@ -1,0 +1,13 @@
+{
+  "name": "11+ Maths Practice",
+  "short_name": "Maths 11+",
+  "description": "Generate and print maths practice sheets for Buckinghamshire 11+ GL exam",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f0ede8",
+  "theme_color": "#1a1a2e",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

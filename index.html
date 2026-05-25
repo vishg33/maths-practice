@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Maths 11+">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>11+ Maths Practice</title>
+<style>
+:root {
+  --navy: #1a1a2e;
+  --gold: #f5c842;
+  --gold-dark: #b89200;
+  --bg: #f0ede8;
+  --card: #ffffff;
+  --border: #e0dbd4;
+  --text: #1a1a2e;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: 100%; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg); color: var(--text);
+  min-height: 100%; padding-bottom: env(safe-area-inset-bottom);
+}
+.wrap { max-width: 680px; margin: 0 auto; padding: 24px 16px 72px; }
+
+/* Header */
+.header { text-align: center; margin-bottom: 22px; }
+.badge {
+  display: inline-block; background: var(--navy); color: var(--gold);
+  font-size: 9px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; padding: 4px 12px; border-radius: 20px; margin-bottom: 10px;
+}
+.title { font-size: clamp(20px, 6vw, 30px); font-weight: 900; margin-bottom: 3px; }
+.subtitle { color: #888; font-size: 12px; font-weight: 600; }
+
+/* Controls */
+.card { background: var(--navy); border-radius: 16px; padding: 18px 16px; margin-bottom: 12px; }
+.ctrl-label {
+  color: #666; font-size: 9px; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 6px;
+}
+.row2 { display: grid; grid-template-columns: 120px 1fr; gap: 12px; }
+select {
+  width: 100%; background: #0d0d20; color: #fff;
+  border: 2px solid #2e2e50; border-radius: 10px;
+  padding: 10px 12px; font-size: 14px; font-weight: 700;
+  font-family: inherit; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+select:focus { outline: none; border-color: var(--gold); }
+.topic-wrap { margin-bottom: 12px; }
+.diff-btns { display: flex; gap: 8px; }
+.dbtn {
+  flex: 1; padding: 10px 0; border: 2px solid #2e2e50;
+  border-radius: 10px; background: #0d0d20; color: #555;
+  font-family: inherit; font-size: 13px; font-weight: 800; cursor: pointer;
+  transition: all 0.15s; touch-action: manipulation;
+}
+.dbtn.on-Easy   { border-color: #4ade80; color: #4ade80; background: #071a0f; }
+.dbtn.on-Medium { border-color: var(--gold); color: var(--gold); background: #1a1500; }
+.dbtn.on-Hard   { border-color: #f87171; color: #f87171; background: #1a0707; }
+
+/* Generate button */
+.gen-btn {
+  width: 100%; padding: 15px; margin-bottom: 22px;
+  background: var(--gold); color: var(--navy);
+  border: none; border-radius: 12px;
+  font-family: inherit; font-size: 15px; font-weight: 900;
+  cursor: pointer; box-shadow: 0 4px 0 var(--gold-dark);
+  transition: transform 0.1s, box-shadow 0.1s;
+  touch-action: manipulation;
+}
+.gen-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--gold-dark); }
+
+/* Sheet */
+#sheet { display: none; }
+.sheet-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.sheet-title { font-size: 18px; font-weight: 900; margin-bottom: 6px; }
+.tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag { padding: 3px 9px; border-radius: 20px; font-size: 10px; font-weight: 800; }
+.tag-topic  { background: #e8e4ff; color: #4a2db5; }
+.tag-Easy   { background: #dcfce7; color: #166534; }
+.tag-Medium { background: #fef9c3; color: #854d0e; }
+.tag-Hard   { background: #fee2e2; color: #991b1b; }
+.tag-meta   { background: #ede9e3; color: #666; }
+.sheet-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.btn-sec {
+  padding: 9px 12px; background: transparent;
+  border: 2px solid var(--navy); border-radius: 10px;
+  font-family: inherit; font-size: 12px; font-weight: 800;
+  color: var(--navy); cursor: pointer; touch-action: manipulation;
+}
+.btn-pdf {
+  padding: 9px 14px; background: var(--navy);
+  border: 2px solid var(--navy); border-radius: 10px;
+  font-family: inherit; font-size: 12px; font-weight: 800;
+  color: var(--gold); cursor: pointer; touch-action: manipulation;
+}
+.btn-pdf:disabled { opacity: 0.5; }
+
+/* Questions */
+.q-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px; margin-bottom: 14px;
+}
+@media (max-width: 400px) { .q-grid { grid-template-columns: 1fr; } }
+.q-card {
+  background: var(--card); border: 1.5px solid var(--border);
+  border-radius: 11px; padding: 11px 12px;
+  display: flex; align-items: center; gap: 9px;
+}
+.q-num {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--navy); color: var(--gold);
+  font-size: 10px; font-weight: 900;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.q-text {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 14px; font-weight: 600; color: var(--text);
+  flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.q-line { width: 36px; height: 2px; background: #ccc; border-radius: 1px; flex-shrink: 0; }
+
+/* Answers */
+.ans-box { background: var(--card); border: 1.5px solid var(--border); border-radius: 11px; padding: 14px 16px; }
+.ans-btn {
+  background: none; border: none; color: #999;
+  font-family: inherit; font-size: 13px; font-weight: 700;
+  cursor: pointer; padding: 0; touch-action: manipulation;
+}
+.ans-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(85px,1fr)); gap: 5px; margin-top: 10px; }
+.ans-item { display: flex; align-items: center; gap: 4px; }
+.ans-n { font-weight: 800; color: #bbb; font-family: 'Courier New',monospace; min-width: 18px; font-size: 11px; }
+.ans-v { background: #f0ede8; color: var(--text); font-weight: 700; font-family: 'Courier New',monospace; padding: 2px 7px; border-radius: 5px; font-size: 11px; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: calc(20px + env(safe-area-inset-bottom));
+  left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--navy); color: var(--gold);
+  padding: 12px 20px; border-radius: 12px;
+  font-size: 13px; font-weight: 700;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  transition: transform 0.3s; z-index: 999; white-space: nowrap;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Install banner */
+.install-bar {
+  background: var(--navy); color: #fff;
+  padding: 12px 16px; display: flex; align-items: center;
+  gap: 12px; font-size: 13px; font-weight: 700;
+  border-radius: 12px; margin-bottom: 16px;
+}
+.install-bar button {
+  background: var(--gold); color: var(--navy);
+  border: none; border-radius: 8px; padding: 7px 14px;
+  font-family: inherit; font-size: 12px; font-weight: 900;
+  cursor: pointer; flex-shrink: 0;
+}
+.install-bar .close {
+  background: transparent; color: #888; margin-left: auto;
+  padding: 4px 8px; font-size: 16px;
+}
+
+/* Empty state */
+.empty { text-align: center; padding: 44px 20px; color: #bbb; }
+.empty .icon { font-size: 48px; margin-bottom: 10px; }
+.empty p { font-size: 14px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="install-bar" id="installBar" style="display:none">
+    <span>📲 Install this app to your home screen</span>
+    <button onclick="doInstall()">Install</button>
+    <button class="close" onclick="document.getElementById('installBar').style.display='none'">✕</button>
+  </div>
+
+  <div class="header">
+    <div class="badge">Buckinghamshire 11+ GL</div>
+    <div class="title">Maths Speed Practice</div>
+    <div class="subtitle">Generate · Download PDF · Print daily</div>
+  </div>
+
+  <div class="card">
+    <div class="topic-wrap">
+      <div class="ctrl-label">Topic / Operator</div>
+      <select id="topicSel">
+        <option value="all">All Topics (Mixed)</option>
+        <option value="addition">Addition</option>
+        <option value="subtraction">Subtraction</option>
+        <option value="multiplication">Multiplication</option>
+        <option value="division">Division</option>
+        <option value="fractions">Fractions</option>
+        <option value="percentages">Percentages</option>
+        <option value="decimals">Decimals</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div>
+        <div class="ctrl-label">Questions</div>
+        <select id="countSel">
+          <option value="10">10</option>
+          <option value="15">15</option>
+          <option value="20" selected>20</option>
+          <option value="25">25</option>
+          <option value="30">30</option>
+        </select>
+      </div>
+      <div>
+        <div class="ctrl-label">Difficulty</div>
+        <div class="diff-btns">
+          <button class="dbtn" onclick="setDiff('Easy')">Easy</button>
+          <button class="dbtn on-Medium" onclick="setDiff('Medium')">Medium</button>
+          <button class="dbtn" onclick="setDiff('Hard')">Hard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="gen-btn" onclick="generate()">⚡ Generate Practice Sheet</button>
+
+  <div id="sheet">
+    <div class="sheet-top">
+      <div>
+        <div class="sheet-title">Practice Sheet</div>
+        <div class="tags">
+          <span class="tag tag-topic" id="tTopic"></span>
+          <span class="tag" id="tDiff"></span>
+          <span class="tag tag-meta" id="tCount"></span>
+          <span class="tag tag-meta" id="tDate"></span>
+        </div>
+      </div>
+      <div class="sheet-btns">
+        <button class="btn-sec" onclick="generate()">🔀 New</button>
+        <button class="btn-pdf" id="pdfBtn" onclick="downloadPDF()">⬇️ PDF</button>
+      </div>
+    </div>
+
+    <div class="q-grid" id="qGrid"></div>
+
+    <div class="ans-box">
+      <button class="ans-btn" id="ansBtn" onclick="toggleAns()">▶ Show Answer Key</button>
+      <div id="ansGrid" style="display:none"></div>
+    </div>
+  </div>
+
+  <div class="empty" id="empty">
+    <div class="icon">📝</div>
+    <p>Choose your options and tap Generate</p>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// MATHS QUESTION GENERATORS
+// ═══════════════════════════════════════════════════════
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+function gcd(a,b){return b===0?a:gcd(b,a%b);}
+function simp(n,d){const g=gcd(Math.abs(n),Math.abs(d));return[n/g,d/g];}
+function fr(n,d){return d===1?`${n}`:`${n}/${d}`;}
+
+const GEN={
+  addition:D=>{
+    if(D==='Easy'){const a=R(1,50),b=R(1,50);return{q:`${a} + ${b} = ?`,a:`${a+b}`};}
+    if(D==='Hard'){const a=R(1000,9999),b=R(1000,9999);return{q:`${a} + ${b} = ?`,a:`${a+b}`};}
+    const a=R(10,999),b=R(10,999);return{q:`${a} + ${b} = ?`,a:`${a+b}`};
+  },
+  subtraction:D=>{
+    if(D==='Easy'){const b=R(1,40),a=R(b,80);return{q:`${a} - ${b} = ?`,a:`${a-b}`};}
+    if(D==='Hard'){const b=R(100,4999),a=R(b,9999);return{q:`${a} - ${b} = ?`,a:`${a-b}`};}
+    const b=R(10,400),a=R(b,999);return{q:`${a} - ${b} = ?`,a:`${a-b}`};
+  },
+  multiplication:D=>{
+    if(D==='Easy'){const a=R(2,10),b=R(2,10);return{q:`${a} x ${b} = ?`,a:`${a*b}`};}
+    if(D==='Hard'){const a=R(12,99),b=R(12,99);return{q:`${a} x ${b} = ?`,a:`${a*b}`};}
+    const a=R(6,12),b=R(11,25);return{q:`${a} x ${b} = ?`,a:`${a*b}`};
+  },
+  division:D=>{
+    if(D==='Easy'){const b=R(2,10),a=b*R(1,10);return{q:`${a} / ${b} = ?`,a:`${a/b}`};}
+    if(D==='Hard'){const b=R(7,20),a=b*R(10,50);return{q:`${a} / ${b} = ?`,a:`${a/b}`};}
+    const b=R(3,12),a=b*R(5,20);return{q:`${a} / ${b} = ?`,a:`${a/b}`};
+  },
+  fractions:D=>{
+    const dens=D==='Easy'?[2,3,4,5]:D==='Hard'?[3,4,5,6,7,8,9,10]:[2,3,4,5,6,8,10];
+    const ops=D==='Easy'?['+','-']:['+','-','x','/'];
+    const op=ops[R(0,ops.length-1)];
+    const d1=dens[R(0,dens.length-1)],n1=R(1,d1-1);
+    const d2=dens[R(0,dens.length-1)]||2,n2=R(1,d2-1);
+    if(op==='+'){const lcd=(d1*d2)/gcd(d1,d2),rn=n1*(lcd/d1)+n2*(lcd/d2);const[sn,sd]=simp(rn,lcd),w=Math.floor(sn/sd),r=sn%sd;return{q:`${n1}/${d1} + ${n2}/${d2} = ?`,a:r===0?`${w}`:w>0?`${w} ${r}/${sd}`:`${sn}/${sd}`};}
+    if(op==='-'){const lcd=(d1*d2)/gcd(d1,d2),v1=n1*(lcd/d1),v2=n2*(lcd/d2);const[b,bD,s,sD]=v1>=v2?[n1,d1,n2,d2]:[n2,d2,n1,d1];const[sn,sd]=simp(Math.abs(b*(lcd/bD)-s*(lcd/sD)),lcd);return{q:`${n1}/${d1} - ${n2}/${d2} = ?`,a:fr(sn,sd)};}
+    if(op==='x'){const[sn,sd]=simp(n1*n2,d1*d2);return{q:`${n1}/${d1} x ${n2}/${d2} = ?`,a:fr(sn,sd)};}
+    const[sn,sd]=simp(n1*d2,d1*n2);return{q:`${n1}/${d1} / ${n2}/${d2} = ?`,a:fr(sn,sd)};
+  },
+  percentages:D=>{
+    if(D==='Easy'){const p=[10,20,25,50,75,100][R(0,5)],b=R(2,20)*10,a=(p/100)*b;return{q:`${p}% of ${b} = ?`,a:`${a%1===0?a:a.toFixed(2)}`};}
+    if(D==='Hard'){const p=R(1,99),b=R(50,500),a=(p/100)*b;return{q:`${p}% of ${b} = ?`,a:`${a%1===0?a:a.toFixed(2)}`};}
+    const p=[5,10,15,20,25,30,40,50,60,70,75,80][R(0,11)],b=R(1,40)*10,a=(p/100)*b;return{q:`${p}% of ${b} = ?`,a:`${a%1===0?a:a.toFixed(2)}`};
+  },
+  decimals:D=>{
+    if(D==='Easy'){const a=R(1,20)/10,b=R(1,20)/10,op=R(0,1)?'+':'-',r=op==='+'?+(a+b).toFixed(2):+Math.abs(a-b).toFixed(2);return{q:`${a.toFixed(1)} ${op} ${b.toFixed(1)} = ?`,a:`${r}`};}
+    if(D==='Hard'){const a=R(10,999)/100,b=R(10,999)/100,op=['+','-','x'][R(0,2)];if(op==='x')return{q:`${a} x ${b} = ?`,a:`${+(a*b).toFixed(4)}`};const r=op==='+'?+(a+b).toFixed(2):+Math.abs(a-b).toFixed(2);return{q:`${a} ${op} ${b} = ?`,a:`${r}`};}
+    const a=R(10,200)/10,b=R(10,200)/10,op=['+','-','x'][R(0,2)];
+    if(op==='x'){const m=R(2,9);return{q:`${a} x ${m} = ?`,a:`${+(a*m).toFixed(2)}`};}
+    const r=op==='+'?+(a+b).toFixed(1):+Math.abs(a-b).toFixed(1);return{q:`${a.toFixed(1)} ${op} ${b.toFixed(1)} = ?`,a:`${r}`};
+  }
+};
+const ALL=['addition','subtraction','multiplication','division','fractions','percentages','decimals'];
+const LABELS={all:'All Topics',addition:'Addition',subtraction:'Subtraction',multiplication:'Multiplication',division:'Division',fractions:'Fractions',percentages:'Percentages',decimals:'Decimals'};
+
+// ═══════════════════════════════════════════════════════
+// PURE JS PDF ENGINE
+// ═══════════════════════════════════════════════════════
+function buildPDF(questions, meta) {
+  const W=595.28, H=841.89, p=n=>n*2.8346; // mm to pts
+  const ml=p(14), uw=W-p(28);
+  const s=[]; // stream commands
+
+  function f(n){return typeof n==='number'?(Number.isInteger(n)?n:parseFloat(n.toFixed(3))):n;}
+  function hexRGB(h){const n=parseInt(h.replace('#',''),16);return[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];}
+  function fillC(h){const[r,g,b]=hexRGB(h);s.push(`${f(r)} ${f(g)} ${f(b)} rg`);}
+  function strokeC(h){const[r,g,b]=hexRGB(h);s.push(`${f(r)} ${f(g)} ${f(b)} RG`);}
+  function lw(w){s.push(`${f(w)} w`);}
+  function line(x1,y1,x2,y2){s.push(`${f(x1)} ${f(y1)} m ${f(x2)} ${f(y2)} l S`);}
+  function rect(x,y,w,h,mode='f'){s.push(`${f(x)} ${f(y)} ${f(w)} ${f(h)} re ${mode}`);}
+  function circle(cx,cy,r){
+    const k=0.5523*r;
+    s.push(`${f(cx)} ${f(cy+r)} m ${f(cx+k)} ${f(cy+r)} ${f(cx+r)} ${f(cy+k)} ${f(cx+r)} ${f(cy)} c ${f(cx+r)} ${f(cy-k)} ${f(cx+k)} ${f(cy-r)} ${f(cx)} ${f(cy-r)} c ${f(cx-k)} ${f(cy-r)} ${f(cx-r)} ${f(cy-k)} ${f(cx-r)} ${f(cy)} c ${f(cx-r)} ${f(cy+k)} ${f(cx-k)} ${f(cy+r)} ${f(cx)} ${f(cy+r)} c f`);
+  }
+  function rr(x,y,w,h,r,mode='f'){
+    const k=0.5523*r;
+    s.push([`${f(x+r)} ${f(y)} m`,`${f(x+w-r)} ${f(y)} l`,`${f(x+w-r+k)} ${f(y)} ${f(x+w)} ${f(y+r-k)} ${f(x+w)} ${f(y+r)} c`,`${f(x+w)} ${f(y+h-r)} l`,`${f(x+w)} ${f(y+h-r+k)} ${f(x+w-r+k)} ${f(y+h)} ${f(x+w-r)} ${f(y+h)} c`,`${f(x+r)} ${f(y+h)} l`,`${f(x+r-k)} ${f(y+h)} ${f(x)} ${f(y+h-r+k)} ${f(x)} ${f(y+h-r)} c`,`${f(x)} ${f(y+r)} l`,`${f(x)} ${f(y+r-k)} ${f(x+r-k)} ${f(y)} ${f(x+r)} ${f(y)} c`,mode].join(' '));
+  }
+  function txt(str,x,y,size,font='F1'){
+    const safe=str.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+    s.push(`BT /${font} ${f(size)} Tf ${f(x)} ${f(y)} Td (${safe}) Tj ET`);
+  }
+  // Centered text helper (approximate: Helvetica ~0.55*size per char, Courier ~0.6*size)
+  function txtC(str,cx,y,size,font='F1'){
+    const cw=font==='F4'?0.6:0.55;
+    const x=cx - str.length*size*cw*0.5;
+    txt(str,x,y,size,font);
+  }
+
+  // ── Title block
+  fillC('#1a1a2e'); rr(ml,H-p(32),uw,p(20),p(3));
+  fillC('#f5c842'); txtC('Maths Speed Practice',W/2,H-p(21),15,'F2');
+  fillC('#a0a0b4'); txtC('Buckinghamshire 11+ GL Preparation',W/2,H-p(28),8.5,'F1');
+
+  // ── Pill tags
+  const pillDefs=[
+    [meta.topicLabel,'#e8e4ff','#4a2db5'],
+    [meta.diff, meta.diff==='Easy'?'#dcfce7':meta.diff==='Hard'?'#fee2e2':'#fef9c3',
+                meta.diff==='Easy'?'#166534':meta.diff==='Hard'?'#991b1b':'#854d0e'],
+    [`${meta.count} questions`,'#ede9e3','#666666'],
+    [meta.date,'#ede9e3','#666666'],
+  ];
+  let px=ml;
+  const pillY=H-p(40);
+  for(const[t,bg,fg] of pillDefs){
+    const pw=t.length*4.4+p(6);
+    fillC(bg); rr(px,pillY-p(2),pw,p(5.5),p(1.5));
+    fillC(fg); txt(t,px+p(3),pillY+p(0.3),7.5,'F2');
+    px+=pw+p(3);
+  }
+
+  // ── Info box (name/date/score/time)
+  const iy=H-p(55);
+  fillC('#ffffff'); strokeC('#cccccc'); lw(0.5);
+  rr(ml,iy,uw,p(13),p(2),'B');
+  fillC('#333333');
+  txt('Name:',ml+p(3),iy+p(9),8.5,'F2');
+  strokeC('#555555'); lw(0.4);
+  line(ml+p(17),iy+p(9.5),ml+p(82),iy+p(9.5));
+  txt('Date:',ml+p(3),iy+p(4),8.5,'F2');
+  line(ml+p(15),iy+p(4.5),ml+p(82),iy+p(4.5));
+  const rx=W/2+p(6);
+  txt('Score:',rx,iy+p(9),8.5,'F2');
+  line(rx+p(16),iy+p(9.5),rx+p(44),iy+p(9.5));
+  txt(`/ ${meta.count}`,rx+p(45),iy+p(9),8.5,'F2');
+  txt('Time taken:',rx,iy+p(4),8.5,'F2');
+  line(rx+p(27),iy+p(4.5),rx+p(65),iy+p(4.5));
+
+  // ── Questions grid
+  const colW=(uw-p(6))/2;
+  const colX=[ml,ml+colW+p(6)];
+  const startY=H-p(72);
+  const cardH=p(12), gap=p(3);
+  const rowsPerPage=Math.floor((startY-p(16))/(cardH+gap));
+
+  for(let i=0;i<questions.length;i++){
+    const col=i%2, rowIdx=Math.floor(i/2);
+    const localRow=rowIdx%rowsPerPage;
+    const qx=colX[col], qy=startY-localRow*(cardH+gap);
+
+    // Card
+    fillC('#ffffff'); strokeC('#e0dbd4'); lw(0.35);
+    rr(qx,qy,colW,cardH,p(2),'B');
+
+    // Number bubble
+    fillC('#1a1a2e'); circle(qx+p(6.5),qy+p(6),p(3.8));
+    fillC('#f5c842'); txtC(String(questions[i].id),qx+p(6.5),qy+p(4.8),7,'F2');
+
+    // Question text (Courier-Bold = F4)
+    fillC('#1a1a2e'); txt(questions[i].q,qx+p(13),qy+p(4.8),11,'F4');
+
+    // Answer line
+    strokeC('#bbbbbb'); lw(0.5);
+    line(qx+colW-p(16),qy+p(6),qx+colW-p(2.5),qy+p(6));
+  }
+
+  // ── Assemble PDF objects
+  const stream=s.join('\n');
+  const objs=[
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${f(W)} ${f(H)}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R /F3 7 0 R /F4 8 0 R >> >> >>`,
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>',
+  ];
+
+  let out='%PDF-1.4\n';
+  const pos=[];
+  for(let i=0;i<objs.length;i++){
+    pos.push(out.length);
+    out+=`${i+1} 0 obj\n${objs[i]}\nendobj\n`;
+  }
+  const xp=out.length;
+  out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`;
+  for(const p2 of pos) out+=p2.toString().padStart(10,'0')+' 00000 n \n';
+  out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R >>\nstartxref\n${xp}\n%%EOF`;
+  return out;
+}
+
+// ═══════════════════════════════════════════════════════
+// APP STATE & UI
+// ═══════════════════════════════════════════════════════
+let diff='Medium', qs=[], meta={}, ansOpen=false;
+
+function setDiff(d){
+  diff=d;
+  document.querySelectorAll('.dbtn').forEach(b=>{
+    b.className='dbtn'+(b.textContent===d?` on-${d}`:'');
+  });
+}
+
+function showToast(msg,duration=3000){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),duration);
+}
+
+function generate(){
+  const topic=document.getElementById('topicSel').value;
+  const count=parseInt(document.getElementById('countSel').value);
+  qs=Array.from({length:count},(_,i)=>{
+    const t=topic==='all'?ALL[R(0,ALL.length-1)]:topic;
+    return{id:i+1,...GEN[t](diff)};
+  });
+  meta={topic,count,diff,topicLabel:LABELS[topic],
+    date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};
+
+  // Tags
+  document.getElementById('tTopic').textContent=LABELS[topic];
+  const td=document.getElementById('tDiff');
+  td.textContent=diff; td.className=`tag tag-${diff}`;
+  document.getElementById('tCount').textContent=`${count} Qs`;
+  document.getElementById('tDate').textContent=meta.date;
+
+  // Questions
+  document.getElementById('qGrid').innerHTML=qs.map(({id,q})=>`
+    <div class="q-card">
+      <div class="q-num">${id}</div>
+      <div class="q-text">${q}</div>
+      <div class="q-line"></div>
+    </div>`).join('');
+
+  // Answers
+  document.getElementById('ansGrid').innerHTML=`
+    <div style="font-size:9px;font-weight:800;color:#bbb;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;">Answer Key — not in PDF</div>
+    <div class="ans-grid">${qs.map(({id,a})=>`<div class="ans-item"><span class="ans-n">${id}.</span><span class="ans-v">${a}</span></div>`).join('')}</div>`;
+
+  ansOpen=false;
+  document.getElementById('ansGrid').style.display='none';
+  document.getElementById('ansBtn').textContent='▶ Show Answer Key';
+  document.getElementById('sheet').style.display='block';
+  document.getElementById('empty').style.display='none';
+}
+
+function toggleAns(){
+  ansOpen=!ansOpen;
+  document.getElementById('ansGrid').style.display=ansOpen?'block':'none';
+  document.getElementById('ansBtn').textContent=ansOpen?'▼ Hide Answer Key':'▶ Show Answer Key';
+}
+
+function downloadPDF(){
+  if(!qs.length)return;
+  const btn=document.getElementById('pdfBtn');
+  btn.disabled=true; btn.textContent='⏳...';
+  try{
+    const pdfStr=buildPDF(qs,meta);
+    // Convert string to Uint8Array (Latin-1 safe)
+    const bytes=new Uint8Array(pdfStr.length);
+    for(let i=0;i<pdfStr.length;i++) bytes[i]=pdfStr.charCodeAt(i)&0xff;
+    const blob=new Blob([bytes],{type:'application/pdf'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download=`maths-${meta.topic}-${meta.diff}-${meta.date.replace(/ /g,'-')}.pdf`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    showToast('✅ PDF downloaded! Open and print.');
+  }catch(e){
+    showToast('❌ PDF error: '+e.message,5000);
+  }finally{
+    btn.disabled=false; btn.textContent='⬇️ PDF';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// PWA: SERVICE WORKER + INSTALL PROMPT
+// ═══════════════════════════════════════════════════════
+let deferredPrompt=null;
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  document.getElementById('installBar').style.display='flex';
+});
+
+function doInstall(){
+  if(!deferredPrompt)return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{
+    deferredPrompt=null;
+    document.getElementById('installBar').style.display='none';
+  });
+}
+
+window.addEventListener('appinstalled',()=>{
+  document.getElementById('installBar').style.display='none';
+  showToast('✅ App installed to home screen!');
+});
+</script>
+</body>
+</html>
